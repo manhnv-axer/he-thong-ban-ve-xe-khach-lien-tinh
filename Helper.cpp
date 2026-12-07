@@ -1,8 +1,9 @@
-#pragma once
+#ifndef HELPER_CPP
+#define HELPER_CPP
+
 #include <iostream>
 #include <string>
 #include <cstdlib>
-#include <ctime>
 
 using namespace std;
 
@@ -18,3 +19,5 @@ struct Helper {
         return id; // Kết quả mẫu: U_9X4B1
     }
 };
+
+#endif
