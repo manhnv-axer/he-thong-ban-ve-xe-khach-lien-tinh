@@ -5,11 +5,11 @@
 using namespace std;
 
 struct User {
-    string id;
+    string maKH;
     string hoTen;
     string sdt;
-    User(string hoTen = "", string sdt = "", string id = "") {
-        this->id = id;
+    User(string hoTen = "", string sdt = "", string maKH = "") {
+        this->maKH = maKH;
         this->hoTen = hoTen;
         this->sdt = sdt;
     }
