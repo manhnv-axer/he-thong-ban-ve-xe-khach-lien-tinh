@@ -1,5 +1,4 @@
-#ifndef TICKET_H
-#define TICKET_H
+#pragma once
 
 #include <iostream>
 #include <string>
@@ -38,5 +37,3 @@ public:
     // Chuyển đổi dữ liệu để ghi file
     string toFileString() const;
 };
-
-#endif

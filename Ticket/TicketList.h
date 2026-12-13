@@ -1,6 +1,5 @@
-#ifndef TICKETLIST_H
-#define TICKETLIST_H
 
+#pragma once
 #include "Ticket.h"
 #include <vector>
 #include <string>
@@ -26,4 +25,3 @@ public:
     void hienThiTatCaVe() const;
 };
 
-#endif

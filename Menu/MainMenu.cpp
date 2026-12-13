@@ -3,11 +3,13 @@
 #include "MainMenu.h"
 #include "../User/UserList.h"
 #include "../Menu/UserMenu.h"
-
+#include "../Ticket/TicketList.h"
+#include "../Menu/TicketMenu.h"
 using namespace std;
 
 void runMainMenu() {
     UserList userList;
+    TicketList ticketList;
 
     // Tạo sẵn 2 khách mẫu trên RAM để vào test Xem & Tìm kiếm ngay
     loadUsersFromFile(userList);
@@ -44,7 +46,7 @@ void runMainMenu() {
                 cout << "Dang cho ghep module Trip...\n";
                 break;
             case 3:
-                cout << "Dang cho ghep module Ticket...\n";
+                runTicketMenu(ticketList);
                 break;
             default:
                 cout << "Vui long chon tu 0 den 3.\n";
