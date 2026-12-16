@@ -23,3 +23,5 @@ void DynamicArray<T>::freeMemory() {
 }
 #include "../User/User.h"
 template struct DynamicArray<User>;
+#include "../Seat/Seat.h"
+template struct DynamicArray<SeatMap>;
