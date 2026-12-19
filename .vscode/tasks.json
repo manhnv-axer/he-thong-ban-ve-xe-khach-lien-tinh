@@ -1,0 +1,38 @@
+{
+    "tasks": [
+        {
+            "type": "cppbuild",
+            "label": "C/C++: g++.exe build project (C++17)",
+            "command": "C:\\msys64\\ucrt64\\bin\\g++.exe",
+            "args": [
+                "-std=c++17",
+                "-Wall",
+                "-Wextra",
+                "-O2",
+                "-fdiagnostics-color=always",
+                "${workspaceFolder}/*.cpp",
+                "${workspaceFolder}/Menu/*.cpp",
+                "${workspaceFolder}/User/*.cpp",
+                "${workspaceFolder}/Utils/*.cpp",
+                "${workspaceFolder}/Algorithm/*.cpp",
+                "${workspaceFolder}/Ticket/*.cpp",
+                "${workspaceFolder}/Seat/*.cpp",
+                "${workspaceFolder}/Trip/*.cpp",
+                "-o",
+                "${workspaceFolder}/main.exe"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "detail": "Bien dich toan bo du an voi chuan C++17."
+        }
+    ],
+    "version": "2.0.0"
+}

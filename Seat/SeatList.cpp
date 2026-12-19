@@ -29,7 +29,7 @@ bool addSeatMap(SeatMapList& list, const string& tripId, int total) {
     }
 
     list.add(m);
-    saveSeatMapsToFile(list, "Data/SeatMaps.txt");
+    saveSeatMapsToFile(list, SEAT_FILE_PATH);
     return true;
 }
 

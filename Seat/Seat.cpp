@@ -76,10 +76,72 @@ bool isTripFull(const SeatMap& m) {
     return findFirstEmptySeat(m) == -1;
 }
 
-// In 1 o ghe: [05] = trong, [XX] = da dat
-void printSeatCell(const SeatMap& m, int seatNo) {
+double getOccupancyRate(const SeatMap& m) {
+    if (m.totalSeats <= 0) return 0.0;
+    return (static_cast<double>(countBookedSeats(m)) * 100.0) / static_cast<double>(m.totalSeats);
+}
+
+static bool rangeAllEmpty(const SeatMap& m, int start, int k) {
+    if (start < 1 || start + k - 1 > m.totalSeats) return false;
+    for (int i = 0; i < k; ++i) {
+        if (m.booked[start + i]) return false;
+    }
+    return true;
+}
+
+// Tim k ghe lien nhau con trong. Uu tien cung khoi (k==2 khong cat loi di),
+// sau do cung hang (k<=4, hoac k<=5 o hang cuoi xe 45 ghe), roi fallback lien tiep neu duoc phep.
+int findConsecutiveEmptySeats(const SeatMap& m, int k, bool& outSameRow, bool allowLinearFallback) {
+    outSameRow = false;
+    if (k <= 0 || k > m.totalSeats) return -1;
+    if (k == 1) {
+        int s = findFirstEmptySeat(m);
+        if (s != -1) outSameRow = true;
+        return s;
+    }
+    if (k == 2) {
+        for (int row = 0; row < 10; ++row) {
+            int base = row * 4 + 1;
+            if (rangeAllEmpty(m, base, 2)) { outSameRow = true; return base; }
+            if (rangeAllEmpty(m, base + 2, 2)) { outSameRow = true; return base + 2; }
+        }
+        if (m.totalSeats == SEAT_45) {
+            for (int s = 41; s <= 44; ++s) {
+                if (rangeAllEmpty(m, s, 2)) { outSameRow = true; return s; }
+            }
+        }
+        if (!allowLinearFallback) return -1;
+    }
+    if (k <= 4) {
+        for (int row = 0; row < 10; ++row) {
+            int rowStart = row * 4 + 1;
+            int rowEnd = rowStart + 3;
+            for (int s = rowStart; s + k - 1 <= rowEnd; ++s) {
+                if (rangeAllEmpty(m, s, k)) { outSameRow = true; return s; }
+            }
+        }
+    }
+    if (m.totalSeats == SEAT_45 && k <= 5) {
+        for (int s = 41; s + k - 1 <= 45; ++s) {
+            if (rangeAllEmpty(m, s, k)) { outSameRow = true; return s; }
+        }
+    }
+    if (allowLinearFallback) {
+        for (int s = 1; s + k - 1 <= m.totalSeats; ++s) {
+            if (rangeAllEmpty(m, s, k)) { outSameRow = false; return s; }
+        }
+    }
+    return -1;
+}
+
+static void printSeatCellHL(const SeatMap& m, int seatNo, int hlStart, int hlCount) {
+    bool hl = (hlStart != -1 && seatNo >= hlStart && seatNo < hlStart + hlCount);
     if (m.booked[seatNo]) {
         cout << "[XX]";
+    } else if (hl) {
+        cout << "*";
+        if (seatNo < 10) cout << "0";
+        cout << seatNo << "*";
     } else {
         cout << "[";
         if (seatNo < 10) cout << "0";
@@ -87,25 +149,31 @@ void printSeatCell(const SeatMap& m, int seatNo) {
     }
 }
 
+// In 1 o ghe: [05] = trong, [XX] = da dat
+void printSeatCell(const SeatMap& m, int seatNo) {
+    printSeatCellHL(m, seatNo, -1, 0);
+}
+
 // Hien thi so do ghe trong / da dat cua mot chuyen
-void printSeatMap(const SeatMap& m, const string& header) {
+void printSeatMap(const SeatMap& m, const string& header, int highlightStart, int highlightCount) {
     cout << "\n==================== SO DO GHE ====================\n";
     cout << (header.empty() ? "Chuyen: " + m.tripId : header) << "\n";
     cout << "Tong: " << m.totalSeats
          << " | Da dat: " << countBookedSeats(m)
          << " | Con trong: " << countEmptySeats(m) << "\n";
-    cout << "Chu thich: [01] = ghe trong, [XX] = da dat\n\n";
-    cout << "              (Tai xe)\n";
+    cout << "Chu thich: [01] = ghe trong, [XX] = da dat";
+    if (highlightStart != -1 && highlightCount > 0) cout << ", *01* = ghe goi y";
+    cout << "\n\n              (Tai xe)\n";
     cout << "     -------------------------\n";
 
     // 10 hang dau, moi hang 4 ghe (2 trai - loi di - 2 phai)
     int seat = 1;
     for (int row = 0; row < 10; ++row) {
         cout << "     ";
-        printSeatCell(m, seat);     cout << " ";
-        printSeatCell(m, seat + 1); cout << "      ";
-        printSeatCell(m, seat + 2); cout << " ";
-        printSeatCell(m, seat + 3);
+        printSeatCellHL(m, seat,     highlightStart, highlightCount); cout << " ";
+        printSeatCellHL(m, seat + 1, highlightStart, highlightCount); cout << "      ";
+        printSeatCellHL(m, seat + 2, highlightStart, highlightCount); cout << " ";
+        printSeatCellHL(m, seat + 3, highlightStart, highlightCount);
         cout << "\n";
         seat += 4;
     }
@@ -114,7 +182,7 @@ void printSeatMap(const SeatMap& m, const string& header) {
     if (m.totalSeats == SEAT_45) {
         cout << "     ";
         for (int i = 41; i <= 45; ++i) {
-            printSeatCell(m, i);
+            printSeatCellHL(m, i, highlightStart, highlightCount);
             cout << " ";
         }
         cout << "\n";
