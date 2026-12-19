@@ -1,8 +1,5 @@
 *.exe
-.vscode
-# Visual Studio
-.vs/
-*.suo
-*.user
-*.userosscache
-*.sln.docstates
+*.o
+*.out
+.vscode_temp/
+Data/large_*.txt

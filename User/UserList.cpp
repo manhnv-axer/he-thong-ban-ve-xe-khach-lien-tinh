@@ -2,13 +2,15 @@
 #include <fstream>
 #include "UserList.h"
 #include "../Utils/Helper.h"
-#include "../Algorithm/DynamicArray.h" // Đổi từ Helper.cpp sang Helper.h
+#include "../Utils/Validator.h"
+#include "../Algorithm/DynamicArray.h"
 
 using namespace std;
 
 int findUserById(const UserList& list, const string& id) {
+    string clean = Helper::trim(id);
     for (int i = 0; i < list.count; ++i) {
-        if (list.data[i].userId == id) {
+        if (list.data[i].userId == clean) {
             return i;
         }
     }
@@ -16,8 +18,9 @@ int findUserById(const UserList& list, const string& id) {
 }
 
 int findUserByPhone(const UserList& list, const string& phone) {
+    string clean = Helper::trim(phone);
     for (int i = 0; i < list.count; ++i) {
-        if (list.data[i].phone == phone) {
+        if (list.data[i].phone == clean) {
             return i;
         }
     }
@@ -25,24 +28,39 @@ int findUserByPhone(const UserList& list, const string& phone) {
 }
 
 bool addUser(UserList& list, const User& user) {
-    if (findUserByPhone(list, user.phone) != -1) {
+    string cleanName = Helper::trim(user.name);
+    string cleanPhone = Helper::trim(user.phone);
+    string cleanId = Helper::trim(user.userId);
+
+    if (!Validator::isValidName(cleanName)) {
+        cout << "Ho ten khong hop le (2-80 ky tu, khong chua '|')!\n";
+        return false;
+    }
+    if (!Validator::isValidPhone(cleanPhone)) {
+        cout << "So dien thoai khong hop le (bat dau bang 0, 9-11 chu so)!\n";
+        return false;
+    }
+    if (findUserByPhone(list, cleanPhone) != -1) {
         cout << "So dien thoai da ton tai!\n";
         return false;
     }
+    if (!cleanId.empty() && findUserById(list, cleanId) != -1) {
+        cout << "Ma khach hang bi trung!\n";
+        return false;
+    }
 
-    User newUser = user;
+    User newUser(cleanId, cleanName, cleanPhone);
 
-    // Tự động tạo ID duy nhất nếu là khách hàng mới
+    // Tu dong tao ID duy nhat (da khoi tao srand trong Helper::seedRandom)
     if (newUser.userId.empty()) {
+        Helper::seedRandom();
         string newId;
         do {
             newId = Helper::UniqueId("U");
         } while (findUserById(list, newId) != -1);
-
         newUser.userId = newId;
     }
 
-    // Gọi hàm add của DynamicArray (tự động resize khi đầy)
     list.add(newUser);
     saveUsersToFile(list);
     return true;
@@ -71,22 +89,20 @@ bool loadUsersFromFile(UserList& list, const string& filePath) {
 
     string line;
     while (getline(file, line)) {
-        if (line.empty()) continue;
+        Helper::stripCR(line);
+        if (line.empty() || line[0] == '#') continue;
 
-        // Xóa ký tự xuống dòng '\r' nếu file được tạo trên Windows
-        if (!line.empty() && line.back() == '\r') {
-            line.pop_back();
-        }
-
-        // Tách chuỗi theo 2 dấu '|'
         size_t pos1 = line.find('|');
-        size_t pos2 = line.find('|', pos1 + 1);
+        size_t pos2 = (pos1 == string::npos) ? string::npos : line.find('|', pos1 + 1);
 
         if (pos1 != string::npos && pos2 != string::npos) {
-            string id = line.substr(0, pos1);
-            string name = line.substr(pos1 + 1, pos2 - pos1 - 1);
-            string phone = line.substr(pos2 + 1);
-            list.add(User(id, name, phone));
+            string id = Helper::trim(line.substr(0, pos1));
+            string name = Helper::trim(line.substr(pos1 + 1, pos2 - pos1 - 1));
+            string phone = Helper::trim(line.substr(pos2 + 1));
+            if (!id.empty() && Validator::isValidName(name) && Validator::isValidPhone(phone) &&
+                findUserById(list, id) == -1 && findUserByPhone(list, phone) == -1) {
+                list.add(User(id, name, phone));
+            }
         }
     }
 
@@ -94,11 +110,11 @@ bool loadUsersFromFile(UserList& list, const string& filePath) {
     return true;
 }
 
-// Ghi toàn bộ danh sách User xuống file Data/User/users.txt
+// Ghi toan bo danh sach User xuong file Data/users.txt
 bool saveUsersToFile(const UserList& list, const string& filePath) {
     ofstream file(filePath);
     if (!file.is_open()) {
-        cout << "Loi: Khong the mo file " << filePath << " de ghi! (Hay kiem tra thu muc Data/User da ton tai chua)\n";
+        cout << "Loi: Khong the mo file " << filePath << " de ghi! (Hay kiem tra thu muc Data da ton tai chua)\n";
         return false;
     }
 

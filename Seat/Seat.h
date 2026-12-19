@@ -29,11 +29,13 @@ bool cancelSeat(SeatMap& m, int seatNo);
 int  countBookedSeats(const SeatMap& m);
 int  countEmptySeats(const SeatMap& m);
 int  findFirstEmptySeat(const SeatMap& m);       // -1 neu het ghe
+int  findConsecutiveEmptySeats(const SeatMap& m, int k, bool& outSameRow, bool allowLinearFallback = false);
+double getOccupancyRate(const SeatMap& m);
 bool isTripFull(const SeatMap& m);
 
 // ---- Hien thi ----
 void printSeatCell(const SeatMap& m, int seatNo);
-void printSeatMap(const SeatMap& m, const string& header = "");
+void printSeatMap(const SeatMap& m, const string& header = "", int highlightStart = -1, int highlightCount = 0);
 void printEmptySeats(const SeatMap& m);
 
 // ---- Them ghe moi roi hien so do moi ----
